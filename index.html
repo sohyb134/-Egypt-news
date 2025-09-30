@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>أخبار مصر  - الرئيسية</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding-top: 60px;
+      background-color: #d32f2f;
+      color: white;
+    }
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      background-color: #b71c1c;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0 20px;
+      border-radius: 0 0 15px 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+      z-index: 1000;
+    }
+    header h1 { margin:0; cursor:pointer; font-size:24px; }
+    button#go-to-user {
+      background-color: white; color:#d32f2f; border:2px solid white;
+      font-size:18px; padding:10px 22px; border-radius:12px; cursor:pointer; font-weight:bold;
+    }
+    button#go-to-user:hover { background-color:#d32f2f; color:white; border-color:white; }
+    .posts {
+      margin: 20px auto; max-width:700px;
+      background-color:white; color:#333;
+      padding:25px; border-radius:15px; box-shadow:0 4px 20px rgba(0,0,0,0.3);
+      min-height:80vh; overflow-y:auto;
+    }
+    .post {
+      background-color:#fff; border-radius:12px; padding:15px; margin-bottom:20px;
+      box-shadow:0 3px 10px rgba(0,0,0,0.1); color:#333; transition:transform 0.3s ease;
+    }
+    .post:hover { transform:translateY(-5px); box-shadow:0 6px 20px rgba(0,0,0,0.2); }
+    .post img, .post video { max-width:100%; border-radius:12px; margin-top:12px; }
+    @media (max-width:768px) {
+      header { height:70px; padding:0 15px; border-radius:0 0 10px 10px; }
+      header h1 { font-size:20px; }
+      button#go-to-user { font-size:16px; padding:8px 18px; }
+      .posts { margin:15px 10px; padding:20px; min-height:70vh; max-width:100%; }
+      .post { padding:12px; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1 id="site-name">أخبار مصر</h1>
+  <button id="go-to-user">صفحتي</button>
+</header>
+<main class="posts" id="posts"></main>
+
+<script>
+  const postsContainer = document.getElementById('posts');
+  const goToUserBtn = document.getElementById('go-to-user');
+  const siteName = document.getElementById('site-name');
+
+  goToUserBtn.onclick = () => { window.location.href = 'user.html'; }
+  siteName.onclick = () => { alert('هذه الصفحة الرئيسية للموقع'); }
+
+  function loadPosts() {
+    const allPosts = JSON.parse(localStorage.getItem('allPosts') || '[]');
+    postsContainer.innerHTML = '';
+    if(allPosts.length === 0) {
+      postsContainer.innerHTML = '<p>لا توجد منشورات حتى الآن.</p>';
+      return;
+    }
+    allPosts.forEach(post => {
+      const div = document.createElement('div');
+      div.classList.add('post');
+      div.innerHTML = `
+        <p>${post.text || ''}</p>
+        ${post.image ? `<img src="${post.image}" alt="صورة الخبر"/>` : ''}
+        ${post.video ? `<video controls src="${post.video}"></video>` : ''}
+        <small>الكاتب: ${post.author}</small>
+      `;
+      postsContainer.appendChild(div);
+    });
+  }
+
+  loadPosts();
+</script>
+</body>
+</html>

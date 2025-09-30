@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>أخبار مصر - صفحة المستخدم</title>
+<style>
+body { font-family: Arial,sans-serif; margin:0; padding-top:70px; background-color:#d32f2f; color:white; text-align:center; }
+header { position:fixed; top:0; left:0; right:0; height:60px; background-color:#b71c1c; display:flex; justify-content:space-between; align-items:center; padding:0 20px; border-radius:0 0 15px 15px; box-shadow:0 4px 8px rgba(0,0,0,0.3); z-index:1000; }
+header h1 { margin:0; cursor:pointer; font-size:24px; }
+button#go-to-main { background:white; color:#d32f2f; border:2px solid white; font-size:18px; padding:10px 22px; border-radius:12px; cursor:pointer; font-weight:bold; }
+button#go-to-main:hover { background-color:#d32f2f; color:white; border-color:white; }
+.profile { margin:20px auto 10px; width:150px; }
+.profile img { width:150px; height:150px; border-radius:50%; object-fit:cover; cursor:pointer; border:4px solid white; box-shadow:0 0 8px rgba(255,255,255,0.6); }
+#userName { margin-top:10px; font-size:22px; color:white; outline:none; border-bottom:2px solid transparent; cursor:text; user-select:text; width:180px; margin:auto; }
+#userName:focus { border-color:white; background-color:rgba(255,255,255,0.2); border-radius:8px; }
+#postBtn { position:fixed; bottom:25px; left:25px; background:white; color:#d32f2f; border:none; width:65px; height:65px; border-radius:50%; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(0,0,0,0.3); cursor:pointer; z-index:1500; transition:0.3s; }
+#postBtn:hover { transform:scale(1.1); background-color:#d32f2f; }
+#postBtn:hover svg { fill:white; }
+.post-modal { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.7); display:none; justify-content:center; align-items:center; z-index:2000; }
+.post-modal.active { display:flex; }
+.modal-content { background:white; color:#333; padding:20px; border-radius:12px; width:94%; max-width:480px; text-align:right; }
+.modal-content h3 { margin-top:0; }
+.modal-content textarea { width:100%; height:90px; padding:10px; font-size:16px; border-radius:8px; border:1px solid #ccc; resize:vertical; box-sizing:border-box; }
+.modal-content input[type="file"] { margin:12px 0; }
+.modal-actions { display:flex; gap:10px; margin-top:10px; }
+.modal-actions button { flex:1; background:#d32f2f; color:white; border:none; padding:10px; font-size:16px; border-radius:10px; cursor:pointer; font-weight:bold; }
+.modal-actions .cancel { background:#ccc; color:#333; }
+#modalPreview { margin-top:10px; text-align:center; }
+#modalPreview img,#modalPreview video { max-width:100%; border-radius:8px; display:block; margin:6px auto; }
+.preview-controls { margin-top:6px; display:flex; gap:8px; justify-content:center; flex-wrap:wrap; }
+.preview-controls button { padding:6px 10px; border-radius:8px; border:none; cursor:pointer; background:#f2f2f2; color:#333; }
+.posts-container { max-width:700px; margin:30px auto; background:white; color:#333; border-radius:15px; padding:20px; box-shadow:0 4px 20px rgba(0,0,0,0.3); min-height:60vh; overflow-y:auto; text-align:right; }
+.post { background:#fff; border-radius:12px; padding:15px; margin-bottom:20px; box-shadow:0 3px 10px rgba(0,0,0,0.1); position:relative; }
+.post p { white-space:pre-wrap; }
+.post img,.post video { max-width:100%; border-radius:12px; margin-top:10px; }
+.post small { display:block; margin-top:8px; color:#666; }
+.post .actions { position:absolute; top:12px; left:12px; display:flex; gap:10px; }
+.post button.action-btn { background:#d32f2f; border:none; color:white; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:14px; transition:0.3s; }
+.post button.action-btn:hover { background:#a72828; }
+@media(max-width:768px) { header h1{font-size:20px} .posts-container{margin:20px 10px; min-height:50vh;} }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 id="site-name">أخبار مصر</h1>
+  <button id="go-to-main">الرئيسية</button>
+</header>
+
+<div class="profile">
+  <img id="profilePic" src="https://via.placeholder.com/150?text=صورة+الشخص" alt="صورة المستخدم" title="اضغط لتغيير الصورة" />
+  <input type="file" id="profileInput" accept="image/*" style="display:none" />
+  <div contenteditable="true" id="userName" spellcheck="false" aria-label="اسم المستخدم">اسم المستخدم</div>
+</div>
+
+<button id="postBtn" title="نشر خبر">
+  <svg xmlns="http://www.w3.org/2000/svg" fill="#d32f2f" height="28" viewBox="0 0 24 24" width="28">
+    <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+  </svg>
+</button>
+
+<div class="post-modal" id="postModal">
+  <div class="modal-content">
+    <h3 id="modalTitle">أنشر خبرك</h3>
+    <textarea id="postText" placeholder="اكتب نص الخبر هنا..."></textarea>
+    <label>أضف صورة (اختياري)</label>
+    <input type="file" id="postImage" accept="image/*" />
+    <label>أضف فيديو (اختياري)</label>
+    <input type="file" id="postVideo" accept="video/*" />
+    <div id="modalPreview"></div>
+    <div class="modal-actions">
+      <button id="publishPost">نشر</button>
+      <button id="closeModal" class="cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="posts-container" id="postsContainer"></div>
+
+<script>
+const goToMainBtn=document.getElementById('go-to-main'),
+profilePic=document.getElementById('profilePic'),
+profileInput=document.getElementById('profileInput'),
+userName=document.getElementById('userName'),
+postBtn=document.getElementById('postBtn'),
+postModal=document.getElementById('postModal'),
+postText=document.getElementById('postText'),
+postImage=document.getElementById('postImage'),
+postVideo=document.getElementById('postVideo'),
+publishPostBtn=document.getElementById('publishPost'),
+closeModalBtn=document.getElementById('closeModal'),
+postsContainer=document.getElementById('postsContainer'),
+modalPreview=document.getElementById('modalPreview'),
+modalTitle=document.getElementById('modalTitle');
+
+goToMainBtn.onclick=()=>window.location.href='index.html';
+let editIndex=null,currentMedia={image:null,video:null};
+
+function loadUserData(){
+  const pic=localStorage.getItem('profilePic'),
+        name=localStorage.getItem('userName');
+  if(pic)profilePic.src=pic;
+  if(name)userName.innerText=name;
+}
+
+userName.addEventListener('input',()=>{localStorage.setItem('userName',userName.innerText.trim()||'اسم المستخدم')});
+profilePic.addEventListener('click',()=>profileInput.click());
+profileInput.addEventListener('change',()=>{
+  const file=profileInput.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{profilePic.src=reader.result; localStorage.setItem('profilePic',reader.result)};
+  reader.readAsDataURL(file);
+});
+
+postBtn.addEventListener('click',()=>{
+  editIndex=null; currentMedia={image:null,video:null}; modalTitle.innerText='أنشر خبرك';
+  postText.value=''; postImage.value=''; postVideo.value=''; modalPreview.innerHTML='';
+  postModal.classList.add('active');
+});
+
+closeModalBtn.addEventListener('click',()=>{ postModal.classList.remove('active'); editIndex=null; currentMedia={image:null,video:null}; modalTitle.innerText='أنشر خبرك'; postText.value=''; postImage.value=''; postVideo.value=''; modalPreview.innerHTML=''; });
+
+function getBase64(file){ return new Promise((res,rej)=>{if(!file)return res(null); const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(file); }); }
+
+function loadPosts(){
+  const posts=JSON.parse(localStorage.getItem('allPosts')||'[]'); postsContainer.innerHTML='';
+  if(posts.length===0){ postsContainer.innerHTML='<p>لا توجد منشورات بعد.</p>'; return; }
+  posts.forEach((post,i)=>{
+    const div=document.createElement('div'); div.classList.add('post');
+    div.innerHTML=`<p>${post.text||''}</p>${post.image?`<img src="${post.image}" alt="صورة الخبر"/>`:''}${post.video?`<video controls src="${post.video}"></video>`:''}<small>الكاتب: ${post.author}</small><div class="actions"><button class="action-btn edit-btn" data-idx="${i}">تعديل</button><button class="action-btn delete-btn" data-idx="${i}">حذف</button></div>`;
+    postsContainer.appendChild(div);
+  });
+}
+
+postsContainer.addEventListener('click',(e)=>{
+  const editBtn=e.target.closest('.edit-btn');
+  const delBtn=e.target.closest('.delete-btn');
+  if(editBtn){ editIndex=parseInt(editBtn.dataset.idx); openEdit(editIndex); return; }
+  if(delBtn){ const idx=parseInt(delBtn.dataset.idx); deletePost(idx); return; }
+});
+
+function openEdit(idx){
+  const posts=JSON.parse(localStorage.getItem('allPosts')||'[]'); if(!posts[idx]) return alert('المنشور غير موجود');
+  const post=posts[idx]; editIndex=idx; modalTitle.innerText='تعديل المنشور';
+  postText.value=post.text||''; currentMedia.image=post.image||null; currentMedia.video=post.video||null;
+  postImage.value=''; postVideo.value=''; updatePreview(); postModal.classList.add('active');
+}
+
+function deletePost(idx){
+  let posts=JSON.parse(localStorage.getItem('allPosts')||'[]');
+  if(!posts[idx]) return; if(confirm('هل تريد حذف هذا المنشور؟')){ posts.splice(idx,1); localStorage.setItem('allPosts',JSON.stringify(posts)); loadPosts(); }
+}
+
+modalPreview.addEventListener('click',(e)=>{
+  const btn=e.target.closest('button[data-remove-type]'); if(!btn)return;
+  const type=btn.getAttribute('data-remove-type'); currentMedia[type]=null; updatePreview();
+});
+
+function updatePreview(){
+  modalPreview.innerHTML='';
+  if(currentMedia.image){ const img=document.createElement('img'); img.src=currentMedia.image; modalPreview.appendChild(img); const controls=document.createElement('div'); controls.className='preview-controls'; controls.innerHTML=`<button data-remove-type="image">حذف الصورة الحالية</button>`; modalPreview.appendChild(controls); }
+  if(currentMedia.video){ const vid=document.createElement('video'); vid.src=currentMedia.video; vid.controls=true; modalPreview.appendChild(vid); const controls=document.createElement('div'); controls.className='preview-controls'; controls.innerHTML=`<button data-remove-type="video">حذف الفيديو الحالي</button>`; modalPreview.appendChild(controls); }
+}
+
+publishPostBtn.addEventListener('click',async ()=>{
+  const text=postText.value.trim(), imgFile=postImage.files[0]||null, vidFile=postVideo.files[0]||null;
+  const imgData=await getBase64(imgFile), vidData=await getBase64(vidFile);
+  let posts=JSON.parse(localStorage.getItem('allPosts')||'[]');
+
+  if(editIndex!==null && !isNaN(editIndex)){
+    const existing=posts[editIndex]||{};
+    const updated={ ...existing, author:userName.innerText||'اسم المستخدم', text, timestamp:new Date().toISOString() };
+    updated.image=imgData!==null?imgData:currentMedia.image||null;
+    updated.video=vidData!==null?vidData:currentMedia.video||null;
+    if(!updated.text&&!updated.image&&!updated.video){ return alert('لا يمكن حفظ منشور فارغ.'); }
+    posts[editIndex]=updated; localStorage.setItem('allPosts',JSON.stringify(posts)); editIndex=null; currentMedia={image:null,video:null}; postModal.classList.remove('active'); postText.value=''; postImage.value=''; postVideo.value=''; modalPreview.innerHTML='';
+    loadPosts();
+  }else{
+    if(!text&&!imgData&&!vidData){ return alert('يرجى كتابة نص أو إضافة صورة أو فيديو'); }
+    const data={ author:userName.innerText||'اسم المستخدم', text, image:imgData, video:vidData, timestamp:new Date().toISOString() };
+    posts.unshift(data); localStorage.setItem('allPosts',JSON.stringify(posts)); editIndex=null; currentMedia={image:null,video:null}; postModal.classList.remove('active'); postText.value=''; postImage.value=''; postVideo.value=''; modalPreview.innerHTML='';
+    loadPosts();
+  }
+});
+
+loadUserData(); loadPosts();
+</script>
+</body>
+</html>
